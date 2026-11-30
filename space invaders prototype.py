@@ -46,7 +46,7 @@ except pygame.error as e:
     floor_img.fill((173, 98, 66))
 
 # Setup player positioning variables
-collider_x = 640
+collider_x = 250
 collider_y = 100
 
 player_x = 640
