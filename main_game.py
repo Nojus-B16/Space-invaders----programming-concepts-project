@@ -51,12 +51,12 @@ while running:
     current_time = pygame.time.get_ticks()
 
     for event in pygame.event.get(): 
-        if event.type == pygame.Quit:
+        if event.type == pygame.QUIT:
             running = False
 
     screen.blit(bg_image, (0,0))
     
-    bullet_group.draw(screen)
+   
     
     player_rect = player_img.get_rect()
     player_rect.center = (int(player_x), int(player_y)) 
