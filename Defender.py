@@ -11,28 +11,39 @@ class Defender(pygame.sprite.Sprite):
         self.ready_to_shoot = True
         self.cooldown = 850
         self.last_bullet = 0
-        
+
+
+    def get_input(self):
+        keys = pygame.key.get_pressed()
+        if keys[pygame.K_LEFT] or keys[pygame.K_a]:
+            self.rect.x -= self.speed
+        if keys[pygame.K_RIGHT] or keys[pygame.K_d]: 
+            self.rect.x += self.speed
+
+               if keys[pygame.K_ESCAPE]:
+            pygame.quit()
+            sys.exit()
+
+    def player_boundary(self):
+        if self.rect.left < 0:
+            self.rect.left = 0
+        if self.rect.right > self.screen_width:
+            self.rect.right = self.screen_width
+
+
+    def recharge_cooldown(self):
+        if not self.ready_to_shoot:
+            current_time = pygame.time.get_ticks()
+            if current_time - self.last_bullet >= self.cooldown:
+                self.ready_to_shoot = True
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    def update(self):
+        get_input()
+        player_boundary()
+        recharge_cooldown()
+       
 
 
 
