@@ -52,17 +52,18 @@ while running:
     current_time = pygame.time.get_ticks()
 
     for event in pygame.event.get(): 
+
         if event.type == pygame.QUIT:
             running = False
 
-        elif event.type == pygame.KEYDOWN:
+       
 
-            if event.key in (pygame.K_SPACE,  pygame.K_UP, pygame.K_w):
-            
-                bullet = player.shoot()
+    bullet = player.update(dt)
 
-                if bullet:
-                    bullet_group.add(bullet)
+    if bullet:
+        bullet_group.add(bullet)
+        
+    bullet_group.update(dt)    
 
     player.update(dt)           
     screen.blit(bg_image, (0,0))
@@ -92,7 +93,7 @@ while running:
    
     # Update Display
     pygame.display.flip()
-
+    
     dt = clock.tick(120) / 1000
     
 pygame.quit()
