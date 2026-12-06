@@ -1,5 +1,7 @@
+from Defender import Defender
 import pygame
 import sys
+
 
 pygame.init()
 
@@ -7,10 +9,12 @@ SCREEN_HEIGHT = 1000
 SCREEN_WIDTH = 1280
 
 clock = pygame.time.Clock()
-delta = 0
+dt = 0
 running = True
 
 screen = pygame.display.set_mode([SCREEN_WIDTH, SCREEN_HEIGHT])
+player = Defender(SCREEN_WIDTH, SCREEN_HEIGHT)
+bullet_group = pygame.sprite.Group()
 
 try:
     bg_image = pygame.image.load("space_bg.jpg").convert()
@@ -28,11 +32,8 @@ try:
     player_img.set_colorkey((255, 255, 255))
     player_img = pygame.transform.scale(player_img, (99, 99))
 
-    test_collider =  pygame.image.load("player.png").convert_alpha()
+   
     
-    test_collider.set_colorkey((255,255,255))
-    test_collider = pygame.transform.scale(test_collider, (60,60))
-    rotate_test_collider = pygame.transform.rotate(test_collider, 180)
     
 except pygame.error as e:
     print(f"Asset loading error: {e}. Using placeholders instead.")
@@ -40,7 +41,7 @@ except pygame.error as e:
     bg_image.fill((10, 10, 25))
     player_img = pygame.Surface((91, 91), pygame.SRCALPHA)
     pygame.draw.polygon(player_img, (0, 255, 0), [(45, 0), (0, 91), (91, 91)])
-    pygame.draw.circle(test_collider, (255, 0, 0), (49, 49), 40)
+    
     
     
     # Fallback floor if image fails to load
@@ -54,13 +55,25 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
+        elif event.type == pygame.KEYDOWN:
+
+            if event.key in (pygame.K_SPACE,  pygame.K_UP, pygame.K_w):
+            
+                bullet = player.shoot()
+
+                if bullet:
+                    bullet_group.add(bullet)
+
+    player.update(dt)           
     screen.blit(bg_image, (0,0))
+    screen.blit(player.image, player.rect)
+    bullet_group.draw(screen)
     
-   
+    bullet_group.update(dt)
     
-    player_rect = player_img.get_rect()
-    player_rect.center = (int(player_x), int(player_y)) 
-    screen.blit(player_img, player_rect)
+    
+    
+    
 
     
     
@@ -81,7 +94,7 @@ while running:
     pygame.display.flip()
 
     dt = clock.tick(120) / 1000
-
+    
 pygame.quit()
 sys.exit()
 
