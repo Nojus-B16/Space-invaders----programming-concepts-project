@@ -10,8 +10,8 @@ class Defender(pygame.sprite.Sprite):
         self.image = pygame.transform.scale(self.image, (118,118))
         self.rect = self.image.get_rect(midbottom=(screen_width // 2 , screen_height - 20))
                 
-        self.speed = 150
-        self.cooldown = 650
+        self.speed = 300
+        self.cooldown = 850
         self.last_bullet = 0
         self.pos_x = float(self.rect.x)
 
@@ -79,10 +79,17 @@ class Bullet(pygame.sprite.Sprite):
         self.image.fill((255, 255, 0))
         self.rect = self.image.get_rect(center=(x, y))
         self.mask = pygame.mask.from_surface(self.image)
-        self.speed = 250 
+        self.speed = 475
         
 
     def check_collision(self,other_sprite):
+        self.collision = False
+        if self.rect.colliderect(other_sprite):
+            self.collision = True
+            return True
+        else:
+            return False
+        
         return self.rect.colliderect(other_sprite.rect)
 
         
