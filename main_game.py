@@ -12,9 +12,48 @@ clock = pygame.time.Clock()
 dt = 0
 running = True
 
+
+GREEN = (0, 255, 0)
+
+
 screen = pygame.display.set_mode([SCREEN_WIDTH, SCREEN_HEIGHT])
 player = Defender(SCREEN_WIDTH, SCREEN_HEIGHT)
 bullet_group = pygame.sprite.Group()
+
+
+barriers = []
+
+barrier_positions = [200, 480, 740, 980]
+
+shape = [
+    "001111111100",
+    "011111111110",
+    "111111111111",
+    "111111111111",
+    "111111111111",
+    "111111111111",
+    "111000000111",
+    "110000000011"
+]
+
+for x in barrier_positions:
+    blocks = []
+
+    for row in range(len(shape)):
+        for col in range(len(shape[row])):
+
+            if shape[row][col] == "1":
+                block = pygame.Rect(
+                    x + col * 9,
+                    750 + row * 9,
+                    8,
+                    8
+                )
+
+                blocks.append(block)
+
+    barriers.append(blocks)
+
 
 try:
     bg_image = pygame.image.load("space_bg.jpg").convert()
@@ -63,24 +102,39 @@ while running:
     if bullet:
         bullet_group.add(bullet)
         
-    bullet_group.update(dt)    
+    bullet_group.update(dt)  
 
-    player.update(dt)           
+    #player.update(dt)           
     screen.blit(bg_image, (0,0))
     screen.blit(player.image, player.rect)
     bullet_group.draw(screen)
     
-    bullet_group.update(dt)
+    #bullet_group.update(dt)
     
     
-    
-    
+    for bullets in bullet_group.sprites():
 
+            for barrier in barriers:
+
+                for block in barrier[:]:
+
+                   
+                    
+                    if bullets.rect.colliderect(block):
+                        
+                        barrier.remove(block)
+                        bullets.kill()
+                          
+                        break
+
+                else:
+                    continue
+                break
+        
     
     
     # --- DRAW BORDERS & FLOORS ---
-    # Draw your active Mars Surface Image right where the line used to be!
-    # Placed at X=100, Y=930 so it fits nicely inside your layout frame
+    
     
 
     # Side black borders & road outline
@@ -88,14 +142,17 @@ while running:
     pygame.draw.rect(screen, (0, 0, 0), (0, 0, 100, (SCREEN_HEIGHT)), 0)
     pygame.draw.rect(screen, (0, 0, 0), (1180, 0, 100, (SCREEN_HEIGHT)), 0)
     screen.blit(floor_img, (100, 970))
-    #pygame.draw.rect(screen, (0,0,0), (100, 0, (SCREEN_WIDTH - 200), (SCREEN_HEIGHT)), 2)
-    #pygame.draw.rect(screen, (0,0,0), (0, 970, (SCREEN_WIDTH), (SCREEN_HEIGHT)), 0)
+   
+    for barrier in barriers:
+        for block in barrier:
+            pygame.draw.rect(screen, GREEN, block)
+            
    
     # Update Display
     pygame.display.flip()
     
     dt = clock.tick(120) / 1000
-    
+        
 pygame.quit()
 sys.exit()
 
