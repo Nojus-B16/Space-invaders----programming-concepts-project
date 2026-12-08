@@ -1,18 +1,22 @@
 from Defender import Defender
 import pygame
 import sys
-
+import invader_code_array_remake as ica
+import random
 
 pygame.init()
 
 SCREEN_HEIGHT = 1000
 SCREEN_WIDTH = 1280
-
+FPS = 120
 clock = pygame.time.Clock()
-dt = 0
+dt = clock.tick(FPS) / 1000
 running = True
-
-
+elapsed = dt
+player_lives = 3
+Score = 0
+Temp = Score
+High_score = Temp
 GREEN = (0, 255, 0)
 
 
@@ -20,6 +24,16 @@ screen = pygame.display.set_mode([SCREEN_WIDTH, SCREEN_HEIGHT])
 player = Defender(SCREEN_WIDTH, SCREEN_HEIGHT)
 bullet_group = pygame.sprite.Group()
 
+Alien_bullets = []
+#======================================================INVADER CREATION: 
+invaderArray = ica.alien_type(5, 11, screen) #, WIDTH, HEIGHT, screen
+
+
+fleet_direction = 1
+fleet_speed = 50
+fleet_drop = 18
+fleet_offset = 1
+frame_bin = 0
 
 barriers = []
 
@@ -64,12 +78,9 @@ try:
     
     #Scale the floor image to perfectly fit the line area (Width: 1080, Height: 40)
   
-    floor_img = pygame.transform.scale(floor_img, (1080, 70))
+    floor_img = pygame.transform.scale(floor_img, (1280, 70))
     
-    #sets up the player
-    player_img = pygame.image.load("player.png").convert_alpha()
-    player_img.set_colorkey((255, 255, 255))
-    player_img = pygame.transform.scale(player_img, (99, 99))
+    
 
    
     
@@ -95,7 +106,43 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
-       
+    elapsed = clock.tick(FPS) / 1000
+
+    screen.blit(bg_image, (0,0))
+    
+    fleet_direction = ica.update_fleet(
+        screen,
+        invaderArray,
+        fleet_direction,
+        fleet_speed,
+        fleet_drop,
+        fleet_offset,
+        elapsed,
+        SCREEN_WIDTH,
+        frame_bin) 
+
+    randomSpawn = random.randint(0,100)
+    
+    if randomSpawn == 5:
+        Alien_bullets.append(ica.Bullet(invaderArray, screen))
+
+    for bullet in Alien_bullets[:]:
+        bullet.update(screen)
+        
+        if bullet.bulletRect.top > SCREEN_HEIGHT:
+            Alien_bullets.remove(bullet)
+
+    
+    for row in invaderArray.invaders:
+        for column in row:
+            pass
+
+
+
+
+
+
+    
 
     bullet = player.update(dt)
 
@@ -105,7 +152,7 @@ while running:
     bullet_group.update(dt)  
 
     #player.update(dt)           
-    screen.blit(bg_image, (0,0))
+    
     screen.blit(player.image, player.rect)
     bullet_group.draw(screen)
     
@@ -118,8 +165,6 @@ while running:
 
                 for block in barrier[:]:
 
-                   
-                    
                     if bullets.rect.colliderect(block):
                         
                         barrier.remove(block)
@@ -131,17 +176,68 @@ while running:
                     continue
                 break
         
-    
-    
+
+    for alien_bullet in Alien_bullets[:]:
+
+        for barrier in barriers:
+
+            for block in barrier[:]:
+
+                if alien_bullet.bulletRect.colliderect(block):
+
+                    barrier.remove(block)
+                    Alien_bullets.remove(alien_bullet)
+
+                    break
+
+            else:
+                continue
+
+            break
+
+
+    for alien_bullet in Alien_bullets[:]:
+        
+        if alien_bullet.bulletRect.colliderect(player.rect):
+            
+            Alien_bullets.remove(alien_bullet)
+            player_lives -= 1
+
+            if player_lives <= 0:
+                print("GAME OVER!")
+                running = False
+                
+    for player_bullet in bullet_group.sprites():
+
+        hit = False
+
+        for row in invaderArray.invaders:
+
+            for alien in row[:]:
+
+                if player_bullet.rect.colliderect(alien):
+
+                    row.remove(alien)
+                    player_bullet.kill()
+
+                    print("ALIEN DESTROYED!")
+
+                    hit = True
+                    break
+
+            if hit:
+                break
+        
+                print("PLAYER HIT!")
     # --- DRAW BORDERS & FLOORS ---
     
     
 
     # Side black borders & road outline
    
-    pygame.draw.rect(screen, (0, 0, 0), (0, 0, 100, (SCREEN_HEIGHT)), 0)
-    pygame.draw.rect(screen, (0, 0, 0), (1180, 0, 100, (SCREEN_HEIGHT)), 0)
-    screen.blit(floor_img, (100, 970))
+    #pygame.draw.rect(screen, (0, 0, 0), (0, 0, 100, (SCREEN_HEIGHT)), 0)
+    #pygame.draw.rect(screen, (0, 0, 0), (1180, 0, 100, (SCREEN_HEIGHT)), 0)
+    screen.blit(floor_img, (0, 970))
    
     for barrier in barriers:
         for block in barrier:
@@ -149,9 +245,10 @@ while running:
             
    
     # Update Display
+    pygame.display.update()
     pygame.display.flip()
     
-    dt = clock.tick(120) / 1000
+    
         
 pygame.quit()
 sys.exit()
