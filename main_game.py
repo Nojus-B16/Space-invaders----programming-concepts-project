@@ -5,7 +5,7 @@ import invader_code_array_remake as ica
 import random
 
 pygame.init()
-
+#==========================================Game seetings and variables
 SCREEN_HEIGHT = 1000
 SCREEN_WIDTH = 1280
 FPS = 120
@@ -23,9 +23,9 @@ font = pygame.font.Font(None, 40)
 end = False
 alien_shoot_timer = 0
 alien_shoot_delay = 4.0
+base_fleet_speed = 50
 
-
-
+#==================================================================create game window 
 screen = pygame.display.set_mode([SCREEN_WIDTH, SCREEN_HEIGHT])
 player = Defender(SCREEN_WIDTH, SCREEN_HEIGHT)
 bullet_group = pygame.sprite.Group()
@@ -40,7 +40,7 @@ fleet_speed = 50
 fleet_drop = 18
 fleet_offset = 1
 frame_bin = 0
-
+#===========================================Creates Barriers
 barriers = []
 
 barrier_positions = [200, 480, 740, 980]
@@ -74,7 +74,7 @@ for x in barrier_positions:
 
     barriers.append(blocks)
 
-
+#============================================================Reset function
 def reset_game():
     global player_lives, Score, end, level
     global invaderArray, player, bullet_group, Alien_bullets
@@ -119,7 +119,7 @@ def reset_game():
 
         barriers.append(blocks)
 
-
+#================================================================level system
 def next_level():
     global invaderArray, level, fleet_speed, fleet_direction
     global alien_shoot_timer, alien_shoot_delay
@@ -130,7 +130,7 @@ def next_level():
 
     fleet_direction = 1
 
-    fleet_speed += 5
+    fleet_speed = base_fleet_speed
 
     alien_shoot_delay = max(0.4, alien_shoot_delay - 0.2)
     alien_shoot_timer = 0
@@ -138,7 +138,7 @@ def next_level():
     ica.Bullet.bullet_speed += 0.2
 
 
-
+#===============================================================================Load game image and backup
 try:
     bg_image = pygame.image.load("space_bg.jpg").convert()
     bg_image = pygame.transform.scale(bg_image, (SCREEN_WIDTH, SCREEN_HEIGHT))
@@ -159,7 +159,7 @@ except pygame.error as e:
     print(f"Asset loading error: {e}. Using placeholders instead.")
     bg_image = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT))
     bg_image.fill((10, 10, 25))
-    player_img = pygame.Surface((91, 91), pygame.SRCALPHA)
+    #player_img = pygame.Surface((91, 91), pygame.SRCALPHA)      player not working currently
     pygame.draw.polygon(player_img, (0, 255, 0), [(45, 0), (0, 91), (91, 91)])
     
     
@@ -172,32 +172,34 @@ except pygame.error as e:
 
 
 
-
+#=============================================================================MAIN GAME LOOP
 while running:
+#=============================================================================GAME OVER screen
     if end:
         screen.blit(bg_image, (0, 0))
-
+        #creates text
         end_text = font.render("GAME OVER!", True, (255, 0, 0))
         restart_text = font.render("PRESS R TO RESTART", True ,(255,255,255))
         quit_text = font.render("PRESS ESC TO QUIT", True, (255,255,255))
         high_score_text = font.render(f"HIGH SCORE: {High_score}", True, (255,255,0))
         
 
-        
+        #displays text on screen
         screen.blit(end_text, (SCREEN_WIDTH // 2 - 100, 460))
         screen.blit(restart_text, (640 - 150, 540))
         screen.blit(quit_text, (640 - 150, 620))
         screen.blit(high_score_text, (640 - 100, 300))
-        
+        #update display
         pygame.display.flip()
         
-
+        #checks player input
         for event in pygame.event.get():
-
+            #window closed
             if event.type == pygame.QUIT:
                 running = False
-
+            #check keyboard input
             if event.type == pygame.KEYDOWN:
+                #reset key and escape key
                 if event.key == pygame.K_r:
                     reset_game()
                 elif event.key == pygame.K_ESCAPE:
@@ -211,12 +213,12 @@ while running:
 
         if event.type == pygame.QUIT:
             running = False
-
+    #time per frame rate
     dt = clock.tick(FPS) / 1000
     elapsed = dt
 
     screen.blit(bg_image, (0,0))
-    
+#===============================================Alien Fleet
     fleet_direction = ica.update_fleet(
         screen,
         invaderArray,
@@ -227,7 +229,7 @@ while running:
         elapsed,
         SCREEN_WIDTH,
         frame_bin) 
-
+#============================================================Checks if alien reaches blocks, if yes end game screen
     for row in invaderArray.invaders:
 
         for alien in row:
@@ -240,7 +242,7 @@ while running:
                         print("ALIENS REACHED THE BARRIERS!")
                         end = True
                         break
-
+                
                 if end:
                     break
 
@@ -249,12 +251,13 @@ while running:
 
         if end:
             break
-
+#================skips rest if game ended
     if end:
         continue
 
 
-    
+#==============================================================Alien shooting system  
+#======cooldowns
     alien_shoot_timer += dt
 
     if alien_shoot_timer >= alien_shoot_delay:
@@ -263,14 +266,14 @@ while running:
 
         alien_shoot_timer = 0
         
-
+#==Loops through a copy of alien bullet list
     for bullet in Alien_bullets[:]:
         bullet.update(screen)
         
         if bullet.bulletRect.top > SCREEN_HEIGHT:
             Alien_bullets.remove(bullet)
 
-    
+#==== empty alien loop not sure if it works
     for row in invaderArray.invaders:
         for column in row:
             pass
@@ -281,7 +284,7 @@ while running:
 
 
     
-
+#===================================Player bullets
     bullet = player.update(dt)
 
     if bullet:
@@ -296,7 +299,7 @@ while running:
     
     #bullet_group.update(dt)
     
-    
+#==============================================Bullet collisions with blocks
     for bullets in bullet_group.sprites():
 
             for barrier in barriers:
@@ -314,7 +317,7 @@ while running:
                     continue
                 break
         
-
+#=============================================Alien bullet collision with blocks
     for alien_bullet in Alien_bullets[:]:
 
         for barrier in barriers:
@@ -333,7 +336,7 @@ while running:
 
             break
 
-
+#==============================================================Alien collision with player
     for alien_bullet in Alien_bullets[:]:
         
         if alien_bullet.bulletRect.colliderect(player.rect):
@@ -344,7 +347,7 @@ while running:
             if player_lives <= 0:
                 print("GAME OVER!")
                 end = True
-                
+#=======================================================Player kills alien with scoring                 
     for player_bullet in bullet_group.sprites():
 
         hit = False
@@ -359,7 +362,13 @@ while running:
                     player_bullet.kill()
 
                     Score += 10
+                    #increases fleet speed with less enemies
+                    aliens_remaining = sum(len(row) for row in invaderArray.invaders)
 
+                    fleet_speed = base_fleet_speed + (55 - aliens_remaining) * 1.5
+
+
+                    
                     if Score > High_score:
                         High_score = Score
                         
@@ -373,17 +382,14 @@ while running:
         
                 print("PLAYER HIT!")
 
-
+#=====================================================================checks if aliens remain then next level
     aliens_remaining = sum(len(row) for row in invaderArray.invaders)
 
     if aliens_remaining == 0:
         next_level()
-    # --- DRAW BORDERS & FLOORS ---
-    
-    
 
-    # Side black borders & road outline
-   
+    # --- DRAW BORDERS & FLOORS & barriers---
+    
     #pygame.draw.rect(screen, (0, 0, 0), (0, 0, 100, (SCREEN_HEIGHT)), 0)
     #pygame.draw.rect(screen, (0, 0, 0), (1180, 0, 100, (SCREEN_HEIGHT)), 0)
     screen.blit(floor_img, (0, 970))
