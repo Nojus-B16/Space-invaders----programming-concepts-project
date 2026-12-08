@@ -22,7 +22,7 @@ pygame.font.init()
 font = pygame.font.Font(None, 40)
 end = False
 alien_shoot_timer = 0
-alien_shoot_delay = 2.0
+alien_shoot_delay = 4.0
 
 
 
@@ -85,7 +85,7 @@ def reset_game():
     Score = 0
     level = 1
     alien_shoot_timer = 0
-    alien_shoot_delay = 2.0
+    alien_shoot_delay = 4.0
     
     end = False
     
