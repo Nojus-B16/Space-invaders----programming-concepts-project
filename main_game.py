@@ -20,7 +20,7 @@ High_score = Temp
 GREEN = (0, 255, 0)
 pygame.font.init()
 font = pygame.font.Font(None, 40)
-
+end = False
 screen = pygame.display.set_mode([SCREEN_WIDTH, SCREEN_HEIGHT])
 player = Defender(SCREEN_WIDTH, SCREEN_HEIGHT)
 bullet_group = pygame.sprite.Group()
@@ -70,6 +70,49 @@ for x in barrier_positions:
     barriers.append(blocks)
 
 
+def reset_game():
+    global player_lives, Score, end
+    global invaderArray, player, bullet_group, Alien_bullets
+    global fleet_direction, fleet_speed, fleet_drop
+
+    player_lives = 3
+    Score = 0
+    end = False
+
+    player = Defender(SCREEN_WIDTH, SCREEN_HEIGHT)
+
+    bullet_group.empty()
+    Alien_bullets.clear()
+    invaderArray = ica.alien_type(5,11,screen)
+
+    fleet_direction = 1
+    fleet_speed = 50
+    fleet_drop = 18
+
+    # Restore barriers
+    barriers.clear()
+
+    for x in barrier_positions:
+        blocks = []
+
+        for row in range(len(shape)):
+            for col in range(len(shape[row])):
+                if shape[row][col] == "1":
+                    block = pygame.Rect(
+                        x + col * 9,
+                        750 + row * 9,
+                        8,
+                        8
+                    )
+                    blocks.append(block)
+
+        barriers.append(blocks)
+
+
+
+
+
+
 try:
     bg_image = pygame.image.load("space_bg.jpg").convert()
     bg_image = pygame.transform.scale(bg_image, (SCREEN_WIDTH, SCREEN_HEIGHT))
@@ -99,7 +142,39 @@ except pygame.error as e:
     floor_img = pygame.Surface((1080, 40))
     floor_img.fill((173, 98, 66))
 
+
+
+
+
+
 while running:
+    if end:
+        screen.blit(bg_image, (0, 0))
+
+        end_text = font.render("GAME OVER!", True, (255, 0, 0))
+        restart_text = font.render("PRESS R TO RESTART", True ,(255,255,255))
+        quit_text = font.render("PRESS ESC TO QUIT", True, (255,255,255))
+        
+        screen.blit(end_text, (SCREEN_WIDTH // 2 - 50, 460))
+        screen.blit(restart_text, (640 - 50, 540))
+        screen.blit(quit_text, (640 - 50, 620))
+
+        pygame.display.flip()
+        
+
+        for event in pygame.event.get():
+
+            if event.type == pygame.QUIT:
+                running = False
+
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_r:
+                    reset_game()
+                elif event.key == pygame.K_ESCAPE:
+                    pygame.quit()
+                    sys.exit()
+        continue
+
     current_time = pygame.time.get_ticks()
 
     for event in pygame.event.get(): 
@@ -207,7 +282,7 @@ while running:
 
             if player_lives <= 0:
                 print("GAME OVER!")
-                running = False
+                end = True
                 
     for player_bullet in bullet_group.sprites():
 
@@ -247,6 +322,7 @@ while running:
 
     lives_text = font.render(f"LIVES: {player_lives}", True, (255,255,255))
     screen.blit(lives_text, (SCREEN_WIDTH - 200, 20))
+
     
     for barrier in barriers:
         for block in barrier:
