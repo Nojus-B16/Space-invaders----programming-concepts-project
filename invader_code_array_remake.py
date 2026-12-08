@@ -186,8 +186,10 @@ def update_fleet(
 
 
 class Bullet():
+    bullet_speed = 2
     def __init__(self,invaderArr,screen):
 
+        
         alive_invaders  = [
             alien
             for row in invaderArr.invaders
@@ -218,14 +220,14 @@ class Bullet():
             Bullet.Laser(self,
                          bulletRectCreator,
                          screen)
-            speed = 2
+            speed = 0.005
             #print("Laser Spawned at",randLoc,"...?")
             
         elif bulletType == 1:
             Bullet.Bomb(self,
                         bulletRectCreator,
                         screen)
-            speed = 0.5
+            speed = 0.001
             #print("Bomb Spawned at",randLoc,"...?")
 
         
@@ -242,7 +244,7 @@ class Bullet():
         self.bulletImage = pg.transform.scale(self.bulletImage[0], bulletRect.size)
         screen.blit(self.bulletImage,bulletRect)#======================================????
         #print("IMAGE BOMB =",self.bulletImage)
-        self.bulletSpeed = 5
+        self.bulletSpeed = Bullet.bullet_speed
         
     def Bomb(self,
              bulletRect,
@@ -257,7 +259,7 @@ class Bullet():
         self.bulletImage = pg.transform.scale(self.bulletImage[0], bulletRect.size)
         screen.blit(self.bulletImage,bulletRect)
         #print("IMAGE BOMB =",self.bulletImage)
-        self.bulletSpeed = 3
+        self.bulletSpeed = Bullet.bullet_speed - 0.5
 
 #def bulletUpdate():
 
