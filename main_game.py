@@ -15,12 +15,17 @@ running = True
 elapsed = dt
 player_lives = 3
 Score = 0
-Temp = Score
-High_score = Temp
+level = 1
+High_score = 0
 GREEN = (0, 255, 0)
 pygame.font.init()
 font = pygame.font.Font(None, 40)
 end = False
+alien_shoot_timer = 0
+alien_shoot_delay = 2.0
+
+
+
 screen = pygame.display.set_mode([SCREEN_WIDTH, SCREEN_HEIGHT])
 player = Defender(SCREEN_WIDTH, SCREEN_HEIGHT)
 bullet_group = pygame.sprite.Group()
@@ -71,20 +76,26 @@ for x in barrier_positions:
 
 
 def reset_game():
-    global player_lives, Score, end
+    global player_lives, Score, end, level
     global invaderArray, player, bullet_group, Alien_bullets
     global fleet_direction, fleet_speed, fleet_drop
-
+    global alien_shoot_timer, alien_shoot_delay
+    
     player_lives = 3
     Score = 0
+    level = 1
+    alien_shoot_timer = 0
+    alien_shoot_delay = 2.0
+    
     end = False
-
+    
     player = Defender(SCREEN_WIDTH, SCREEN_HEIGHT)
 
     bullet_group.empty()
     Alien_bullets.clear()
     invaderArray = ica.alien_type(5,11,screen)
-
+    ica.Bullet.bullet_speed = 2
+    
     fleet_direction = 1
     fleet_speed = 50
     fleet_drop = 18
@@ -109,7 +120,22 @@ def reset_game():
         barriers.append(blocks)
 
 
+def next_level():
+    global invaderArray, level, fleet_speed, fleet_direction
+    global alien_shoot_timer, alien_shoot_delay
+    
+    level += 1
 
+    invaderArray = ica.alien_type(5, 11, screen)
+
+    fleet_direction = 1
+
+    fleet_speed += 5
+
+    alien_shoot_delay = max(0.4, alien_shoot_delay - 0.2)
+    alien_shoot_timer = 0
+    
+    ica.Bullet.bullet_speed += 0.2
 
 
 
@@ -154,11 +180,15 @@ while running:
         end_text = font.render("GAME OVER!", True, (255, 0, 0))
         restart_text = font.render("PRESS R TO RESTART", True ,(255,255,255))
         quit_text = font.render("PRESS ESC TO QUIT", True, (255,255,255))
+        high_score_text = font.render(f"HIGH SCORE: {High_score}", True, (255,255,0))
         
-        screen.blit(end_text, (SCREEN_WIDTH // 2 - 50, 460))
-        screen.blit(restart_text, (640 - 50, 540))
-        screen.blit(quit_text, (640 - 50, 620))
 
+        
+        screen.blit(end_text, (SCREEN_WIDTH // 2 - 100, 460))
+        screen.blit(restart_text, (640 - 150, 540))
+        screen.blit(quit_text, (640 - 150, 620))
+        screen.blit(high_score_text, (640 - 100, 300))
+        
         pygame.display.flip()
         
 
@@ -198,10 +228,41 @@ while running:
         SCREEN_WIDTH,
         frame_bin) 
 
-    randomSpawn = random.randint(0,100)
+    for row in invaderArray.invaders:
+
+        for alien in row:
+
+            for barrier in barriers:
+
+                for block in barrier:
+
+                    if alien.colliderect(block):
+                        print("ALIENS REACHED THE BARRIERS!")
+                        end = True
+                        break
+
+                if end:
+                    break
+
+            if end:
+                break
+
+        if end:
+            break
+
+    if end:
+        continue
+
+
     
-    if randomSpawn == 5:
+    alien_shoot_timer += dt
+
+    if alien_shoot_timer >= alien_shoot_delay:
+
         Alien_bullets.append(ica.Bullet(invaderArray, screen))
+
+        alien_shoot_timer = 0
+        
 
     for bullet in Alien_bullets[:]:
         bullet.update(screen)
@@ -298,6 +359,10 @@ while running:
                     player_bullet.kill()
 
                     Score += 10
+
+                    if Score > High_score:
+                        High_score = Score
+                        
                     print("ALIEN DESTROYED!")
                     print(Score)
                     hit = True
@@ -307,6 +372,12 @@ while running:
                 break
         
                 print("PLAYER HIT!")
+
+
+    aliens_remaining = sum(len(row) for row in invaderArray.invaders)
+
+    if aliens_remaining == 0:
+        next_level()
     # --- DRAW BORDERS & FLOORS ---
     
     
@@ -320,9 +391,14 @@ while running:
     score_text = font.render(f"SCORE: {Score}", True, (255,255,255))
     screen.blit(score_text, (30,20))
 
+    high_score_text = font.render(f"HIGH SCORE: {High_score}", True, (255,255,255))
+    screen.blit(high_score_text, (30,940))
+    
     lives_text = font.render(f"LIVES: {player_lives}", True, (255,255,255))
-    screen.blit(lives_text, (SCREEN_WIDTH - 200, 20))
+    screen.blit(lives_text, (SCREEN_WIDTH - 200, 940))
 
+    level_text = font.render(f"LEVEL: {level}", True, (255,255,255))
+    screen.blit(level_text, (640,15))
     
     for barrier in barriers:
         for block in barrier:
