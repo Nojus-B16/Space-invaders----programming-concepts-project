@@ -82,16 +82,6 @@ class Bullet(pygame.sprite.Sprite):
         self.speed = 750
         
 
-    def check_collision(self,other_sprite):
-        self.collision = False
-        if self.rect.colliderect(other_sprite):
-            self.collision = True
-            return True
-        else:
-            return False
-        
-        return self.rect.colliderect(other_sprite.rect)
-
         
     def update(self, dt):
         self.rect.y -= self.speed * dt
