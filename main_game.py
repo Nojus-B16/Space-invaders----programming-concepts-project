@@ -18,7 +18,8 @@ Score = 0
 Temp = Score
 High_score = Temp
 GREEN = (0, 255, 0)
-
+pygame.font.init()
+font = pygame.font.Font(None, 40)
 
 screen = pygame.display.set_mode([SCREEN_WIDTH, SCREEN_HEIGHT])
 player = Defender(SCREEN_WIDTH, SCREEN_HEIGHT)
@@ -106,7 +107,8 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
-    elapsed = clock.tick(FPS) / 1000
+    dt = clock.tick(FPS) / 1000
+    elapsed = dt
 
     screen.blit(bg_image, (0,0))
     
@@ -220,8 +222,9 @@ while running:
                     row.remove(alien)
                     player_bullet.kill()
 
+                    Score += 10
                     print("ALIEN DESTROYED!")
-
+                    print(Score)
                     hit = True
                     break
 
@@ -238,7 +241,13 @@ while running:
     #pygame.draw.rect(screen, (0, 0, 0), (0, 0, 100, (SCREEN_HEIGHT)), 0)
     #pygame.draw.rect(screen, (0, 0, 0), (1180, 0, 100, (SCREEN_HEIGHT)), 0)
     screen.blit(floor_img, (0, 970))
-   
+
+    score_text = font.render(f"SCORE: {Score}", True, (255,255,255))
+    screen.blit(score_text, (30,20))
+
+    lives_text = font.render(f"LIVES: {player_lives}", True, (255,255,255))
+    screen.blit(lives_text, (SCREEN_WIDTH - 200, 20))
+    
     for barrier in barriers:
         for block in barrier:
             pygame.draw.rect(screen, GREEN, block)
